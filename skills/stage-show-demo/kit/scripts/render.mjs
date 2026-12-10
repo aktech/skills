@@ -35,7 +35,9 @@ fs.mkdirSync(dir, { recursive: true })
 const times = preview ?? Array.from({ length: Math.ceil(total * FPS) }, (_, i) => i / FPS)
 // Every frame is a pure function of time, so pages render interleaved frames in parallel.
 async function work(k) {
-  const p = k === 0 ? page : await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2.4 })
+  // One browser per worker: pages in one browser share its screenshot pipeline and run one at a time.
+  const b = k === 0 ? browser : await chromium.launch()
+  const p = k === 0 ? page : await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2.4 })
   if (k > 0) { await p.goto(url); await p.evaluate('window.ready') }
   for (let i = k; i < times.length; i += WORKERS) {
     // Preview names sort in time order: t0001200ms.png is 1.2 s.
@@ -46,6 +48,7 @@ async function work(k) {
     await p.screenshot({ path: file })
     if (!preview && i % 300 === k) console.log(`frame ${i}/${times.length}`)
   }
+  if (k > 0) await b.close()
 }
 await Promise.all(Array.from({ length: Math.min(WORKERS, times.length) }, (_, k) => work(k)))
 await browser.close()
