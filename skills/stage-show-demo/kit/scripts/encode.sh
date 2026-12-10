@@ -19,10 +19,16 @@ done
 AUDIO=(-f lavfi -i anullsrc=r=48000:cl=stereo)
 [ -s out/sfx.wav ] && AUDIO=(-i out/sfx.wav)
 
+# Both sizes encode from the frames at the same time.
 ffmpeg -v error -y -framerate "$FPS" -i frames/%05d.png "${AUDIO[@]}" -map 0:v -map 1:a -shortest \
-  -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart "out/tmp-4k.mp4"
-ffmpeg -v error -y -i out/tmp-4k.mp4 -vf scale=1920:1080:flags=lanczos \
-  -c:v libx264 -preset slow -crf 18 -c:a copy -movflags +faststart "out/tmp-1080p.mp4"
+  -c:v libx264 -preset medium -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart "out/tmp-4k.mp4" &
+big=$!
+ffmpeg -v error -y -framerate "$FPS" -i frames/%05d.png "${AUDIO[@]}" -map 0:v -map 1:a -shortest -vf scale=1920:1080:flags=lanczos \
+  -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart "out/tmp-1080p.mp4" &
+small=$!
+# A failed encode stops here, before the old videos are replaced.
+wait "$big"
+wait "$small"
 mv out/tmp-4k.mp4 "out/$NAME-4k.mp4"
 mv out/tmp-1080p.mp4 "out/$NAME-1080p.mp4"
 ffprobe -v error -show_entries format=duration -of csv=p=0 "out/$NAME-4k.mp4" | sed "s/^/out\/$NAME-4k.mp4: /;s/$/ s/"
