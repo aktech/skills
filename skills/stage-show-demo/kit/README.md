@@ -18,7 +18,7 @@ Needs node, python3 and ffmpeg.
 | 1. Sounds | `bash scripts/cut-sounds.sh` | Cuts key and click sounds from your recordings (see Sound) |
 | 2. Scene | edit `stage/index.html` | The app window, the flow, its timeline (see Scene) |
 | 3. Preview | `bash scripts/check.sh preview 1,4,8,12` | Renders those times into `out/sheet.png`; look at it, fix, repeat |
-| 4. Render | `node scripts/render.mjs` | Every frame into `frames/` (30 fps; `--fps 60`, `--theme dark`) |
+| 4. Render | `node scripts/render.mjs` | Every frame into `frames/`, several pages in parallel (30 fps; `--fps 60`, `--theme dark`, `--workers N`, `--resume` to keep frames already rendered) |
 | 5. Mix | `python3 scripts/mix.py` | Keys and clicks at the times the page logged, into `out/sfx.wav` |
 | 6. Encode | `bash scripts/encode.sh demo` | `out/demo-4k.mp4` and `out/demo-1080p.mp4` |
 | 7. Check | `bash scripts/check.sh video demo` | 8 frames from the final video into `out/sheet.png`, and for each click whether a sound starts within 20 ms |
