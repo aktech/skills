@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage</title>
+<style>
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(../assets/fonts/FiraSans-Regular.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-weight:500;src:url(../assets/fonts/FiraSans-Medium.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-weight:600;src:url(../assets/fonts/FiraSans-SemiBold.woff2) format("woff2")}
+/* Light theme; ?theme=dark switches the tokens. Replace with the product's own tokens. */
+:root{--page:#e7eaf3;--bg:#f7f8fc;--side:#fbfbfd;--surface:#fff;--border:#e4e4e7;--line:#ececee;--text:#262628;--text-2:#55555e;--text-3:#6b6b75;--accent:#2b4bd8;--accent-soft:#e6ebfb;--ok:#17773a;--ok-soft:#e8f5ec;--bubble:#eef1fb;
+  --sans:"Fira Sans",-apple-system,sans-serif}
+:root[data-theme=dark]{--page:#05070f;--bg:#0b1020;--side:#0a0f1e;--surface:#111829;--border:#283350;--line:#1f2840;--text:#edf1ff;--text-2:#a3abc6;--text-3:#8c96b3;--accent:#5b7cf0;--accent-soft:#1b2a5a;--ok:#4ade80;--ok-soft:#10301d;--bubble:#1a2238}
+*{box-sizing:border-box}
+/* The page is laid out at 1600x900 and rendered at 2.4x (3840x2160). */
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:var(--page);font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased}
+/* The window fills the frame: no wide margins around it. */
+.win{position:absolute;left:18px;top:18px;width:1564px;height:864px;border-radius:16px;background:var(--bg);border:1px solid var(--border);box-shadow:0 30px 80px -40px rgba(20,30,70,.35);overflow:hidden}
+.bar{height:38px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--side)}
+.bar i{width:12px;height:12px;border-radius:50%}
+.side{position:absolute;left:0;top:38px;bottom:0;width:220px;border-right:1px solid var(--line);background:var(--side);padding:18px 12px}
+.brand{font-weight:600;font-size:17px;padding:4px 10px 18px}
+.nav a{display:block;padding:9px 12px;border-radius:9px;color:var(--text-2);font-size:15px;margin-bottom:2px}
+.nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.main{position:absolute;left:220px;top:38px;right:0;bottom:0}
+.view{position:absolute;inset:0}
+.col{position:absolute;left:150px;right:150px;top:34px;bottom:150px;display:flex;flex-direction:column;gap:18px}
+.user{align-self:flex-end;max-width:78%;background:var(--bubble);border-radius:18px;padding:12px 18px;font-size:16px;line-height:25px}
+.reply{font-size:16px;line-height:26px}
+.card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:20px 24px}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:600}
+.card p{margin:0 0 14px;color:var(--text-2);font-size:15px;line-height:22px}
+.rows{border:1px solid var(--line);border-radius:10px;padding:4px 14px;margin-bottom:16px}
+.row{padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.btns{display:flex;gap:10px}
+.btn{font-size:15px;font-weight:500;border-radius:9px;padding:10px 18px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.done{color:var(--ok);font-size:15px}
+.composer{position:absolute;left:150px;right:150px;bottom:36px;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:16px 18px;min-height:96px}
+.ph{color:var(--text-3);font-size:16px}
+.tx{font-size:16px;line-height:25px;white-space:pre-wrap}
+.caret{display:inline-block;width:2px;height:20px;background:var(--text);vertical-align:-4px;margin-left:1px}
+.send{position:absolute;right:16px;bottom:14px;width:34px;height:34px;border-radius:50%;background:var(--accent)}
+.page{position:absolute;inset:0;padding:42px 80px}
+.page h1{margin:0 0 22px;font-size:38px;font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px 20px;margin-bottom:12px;font-size:16px}
+.item span{color:var(--text-3);font-size:14px}
+.tag{background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:3px 10px;font-size:13px}
+.end{position:absolute;inset:0;background:var(--page);display:grid;place-items:center;opacity:0;text-align:center}
+.end h1{font-size:60px;font-weight:600;margin:0 0 12px}
+.end p{font-size:20px;color:var(--text-2);margin:0}
+.cur{position:absolute;width:26px;height:26px;z-index:50}
+.ring{position:absolute;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--accent);z-index:49;opacity:0}
+.hl{position:absolute;border:2px solid var(--accent);border-radius:12px;z-index:40;opacity:0}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <aside class="side"><div class="brand">Acme</div><nav class="nav"><a id="navChat">Assistant</a><a id="navLists">Checklists</a></nav></aside>
+  <div class="main">
+    <section class="view" id="chat">
+      <div class="col">
+        <div class="user" id="uMsg"></div>
+        <div class="reply" id="reply">I can turn this week's notes into a checklist. Here is what I will create.</div>
+        <div class="card" id="card">
+          <h2>Create the checklist "Week 50"?</h2>
+          <p>It reads 6 notes and creates one checklist. Nothing is sent anywhere.</p>
+          <div class="rows"><div class="row">Ship the onboarding fix</div><div class="row">Review the pricing draft</div><div class="row">Book the team offsite</div></div>
+          <div class="btns"><span class="btn primary" id="approve">Create checklist</span><span class="btn">Cancel</span></div>
+        </div>
+        <div class="done" id="done">Created "Week 50" with 3 items.</div>
+      </div>
+      <div class="composer" id="composer"><span class="ph" id="ph">Ask anything</span><span class="tx" id="tx"></span><span class="caret" id="caret"></span><span class="send" id="send"></span></div>
+    </section>
+    <section class="view" id="lists">
+      <div class="page"><h1>Checklists</h1>
+        <div class="item" id="newItem"><div>Week 50 <span>3 items · just now</span></div><span class="tag">New</span></div>
+        <div class="item"><div>Week 49 <span>5 items · last week</span></div></div>
+        <div class="item"><div>Launch prep <span>9 items · 2 weeks ago</span></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="end" id="end"><div><h1>From notes to a checklist</h1><p>Ask once, approve, and it is done.</p></div></div>
+<div class="hl" id="hl"></div>
+<div class="ring" id="ring"></div>
+<svg class="cur" id="cur" viewBox="0 0 24 24"><path d="M4 2l15 10-7 1.5L9 21z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<script src="lib.js"></script>
+<script>
+// The scene. Edit TEXT and the timeline T; render(t) must depend on t alone.
+const { $, show, gone, fade, typed, keys, overlay, centre } = Stage
+if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+
+const TEXT = "Turn this week's notes into a checklist."
+const CPS = 30 // typing speed, characters per second
+const T = { click: 1.2, type: 1.6 }
+T.send = T.type + TEXT.length / CPS + 0.5
+T.reply = T.send + 0.6
+T.card = T.reply + 0.4
+T.approve = T.card + 2.6
+T.lists = T.approve + 2.0
+T.end = T.lists + 3.0
+T.total = T.end + 2.5
+
+let P = {}
+function measure() {
+  $('chat').style.display = ''; $('lists').style.display = 'none'; render(T.card + 1, true)
+  P.composer = centre('composer'); P.send = centre('send'); P.approve = centre('approve'); P.navLists = centre('navLists')
+}
+
+function points() {
+  return [
+    [0, 800, 450], [T.click - 0.5, 800, 450], [T.click, P.composer.x - 250, P.composer.y],
+    [T.send - 0.4, P.composer.x - 250, P.composer.y], [T.send, P.send.x, P.send.y],
+    [T.card + 1.2, P.send.x - 80, P.send.y - 120], [T.approve, P.approve.x, P.approve.y],
+    [T.approve + 1.0, P.approve.x + 100, P.approve.y + 80], [T.lists, P.navLists.x, P.navLists.y],
+    [T.lists + 1.2, P.navLists.x + 500, P.navLists.y + 200], [T.total, P.navLists.x + 500, P.navLists.y + 200],
+  ]
+}
+
+window.T = T
+window.KEYS = () => keys(TEXT, T.type, CPS)
+window.CLICKS = () => [T.click, T.send, T.approve, T.lists]
+
+function render(t, measuring) {
+  const inLists = t >= T.lists
+  if (!measuring) { gone($('chat'), !inLists); gone($('lists'), inLists) }
+  $('navChat').className = inLists ? '' : 'on'
+  $('navLists').className = inLists ? 'on' : ''
+
+  $('tx').textContent = t < T.send ? typed(TEXT, t, T.type, CPS) : ''
+  $('ph').style.display = t < T.type || t >= T.send ? '' : 'none'
+  $('caret').style.opacity = t >= T.click && t < T.send ? 1 : 0
+  $('uMsg').textContent = TEXT
+  show($('uMsg'), t, T.send + 0.1)
+  show($('reply'), t, T.reply)
+  show($('card'), t, T.card, T.approve + 0.2)
+  gone($('card'), measuring || t < T.approve + 0.5)
+  show($('done'), t, T.approve + 0.5)
+  gone($('done'), t >= T.approve + 0.4)
+  show($('newItem'), t, T.lists + 0.3)
+  $('end').style.opacity = fade(t, T.end, 0.45)
+  if (measuring) return
+
+  overlay(t, {
+    points: points(), clicks: window.CLICKS(), end: T.end,
+    highlights: [['card', T.card + 0.5, T.approve + 0.3], ['newItem', T.lists + 0.6, T.end - 0.3]],
+  })
+}
+
+window.render = render
+window.ready = (async () => { await document.fonts.ready; measure(); render(0); return T.total })()
+</script>
+</body>
+</html>

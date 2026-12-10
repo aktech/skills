@@ -1,0 +1,11 @@
+{
+  "name": "stage-show-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.64.1"
+  }
+}
